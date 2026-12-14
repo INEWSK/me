@@ -716,7 +716,7 @@ export interface RedlineProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   hoverDelay?: number;
   /** Seconds the tour holds on each stop. */
   tourInterval?: number;
-  /** Whether this inspector instance is active (e.g. false in hidden stacked worlds). */
+  /** Whether pointer/keyboard inspection is active. */
   active?: boolean;
   /** Descendant elements matching this selector remain clickable instead of pinning on plain click (Alt+Click still pins). */
   interactiveSelector?: string;

@@ -26,55 +26,40 @@ export const meta: Route.MetaFunction = () => [
   { name: "description", content: "静かな雨の夜に、小さな未来を編む。" },
 ];
 
-interface HomeContentProps {
-  inspectorEnabled: boolean;
-  onToggleInspector: () => void;
-}
-
-interface CornerMarksProps {
-  dark: boolean;
-  inspectorEnabled: boolean;
-}
-
-function CornerMarks({ dark, inspectorEnabled }: CornerMarksProps) {
+function CornerMarks({ dark, inspectorEnabled }: { dark: boolean; inspectorEnabled: boolean }) {
   const cornerClass =
     "pointer-events-none absolute flex items-center gap-2 font-sans text-xs leading-none uppercase tracking-widest text-muted-foreground/50 select-none";
-  const markClass = "size-3 shrink-0 text-muted-foreground/50";
 
   return (
     <div aria-hidden="true">
       <div className={cn(cornerClass, "top-6 left-6 sm:top-8 sm:left-8")}>
-        <Plus className={markClass} strokeWidth={1.25} aria-hidden="true" />
+        <Plus className="size-3 shrink-0" strokeWidth={1.25} />
         <span>{dark ? "Dark" : "Light"}</span>
       </div>
       <div className={cn(cornerClass, "top-6 right-6 sm:top-8 sm:right-8")}>
         <span>{inspectorEnabled ? "Redline On" : "Redline Off"}</span>
-        <Plus className={markClass} strokeWidth={1.25} aria-hidden="true" />
+        <Plus className="size-3 shrink-0" strokeWidth={1.25} />
       </div>
       <div className={cn(cornerClass, "bottom-6 left-6 sm:bottom-8 sm:left-8")}>
-        <Plus className={markClass} strokeWidth={1.25} aria-hidden="true" />
+        <Plus className="size-3 shrink-0" strokeWidth={1.25} />
       </div>
       <div className={cn(cornerClass, "right-6 bottom-6 sm:right-8 sm:bottom-8")}>
-        <Plus className={markClass} strokeWidth={1.25} aria-hidden="true" />
+        <Plus className="size-3 shrink-0" strokeWidth={1.25} />
       </div>
     </div>
   );
 }
 
-function HomeContent({ inspectorEnabled, onToggleInspector }: HomeContentProps) {
+function HomeContent({
+  inspectorEnabled,
+  onToggleInspector,
+}: {
+  inspectorEnabled: boolean;
+  onToggleInspector: () => void;
+}) {
   const { world } = useDomainSwitch();
   const dark = world === "inside";
   const linksHeadingId = React.useId();
-  const themeToggleClassName = buttonVariants({
-    variant: "outline",
-    size: "icon",
-    className:
-      "text-muted-foreground focus-visible:ring-offset-0 active:not-aria-[haspopup]:translate-y-0",
-  });
-  const inspectorToggleClassName = cn(
-    "cursor-pointer active:scale-95 active:not-aria-[haspopup]:translate-y-0",
-    inspectorEnabled ? "bg-muted text-foreground dark:bg-muted" : "text-muted-foreground",
-  );
 
   return (
     <div
@@ -129,32 +114,28 @@ function HomeContent({ inspectorEnabled, onToggleInspector }: HomeContentProps) 
             />
           </h2>
           <ul className="m-0 flex list-none flex-row flex-wrap items-center justify-center p-0 sm:flex-nowrap sm:divide-x sm:divide-border">
-            {SOCIAL_LINKS.map((link, index) => {
-              const indexLabel = String(index + 1).padStart(2, "0");
-
-              return (
-                <li
-                  key={link.href}
-                  data-redline={`link-${link.label.toLowerCase()}`}
-                  className="px-4 py-1.5 sm:px-5"
+            {SOCIAL_LINKS.map((link, index) => (
+              <li
+                key={link.href}
+                data-redline={`link-${link.label.toLowerCase()}`}
+                className="px-4 py-1.5 sm:px-5"
+              >
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex items-baseline gap-1.5 border-b border-transparent pb-0.5 tracking-wide text-foreground no-underline transition-colors duration-300 hover:border-muted-foreground focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group inline-flex items-baseline gap-1.5 border-b border-transparent pb-0.5 tracking-wide text-foreground no-underline transition-colors duration-300 hover:border-muted-foreground focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  <span
+                    aria-hidden="true"
+                    className="font-sans text-xs leading-none tracking-wider text-muted-foreground/50 tabular-nums transition-colors duration-300 group-hover:text-foreground"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="font-sans text-xs leading-none tracking-wider text-muted-foreground/50 tabular-nums transition-colors duration-300 group-hover:text-foreground"
-                    >
-                      {indexLabel}
-                    </span>
-                    <span>{link.label}</span>
-                  </a>
-                </li>
-              );
-            })}
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
 
@@ -177,7 +158,12 @@ function HomeContent({ inspectorEnabled, onToggleInspector }: HomeContentProps) 
           <DomainSwitchToggle
             data-redline="theme-toggle"
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-            className={themeToggleClassName}
+            className={buttonVariants({
+              variant: "outline",
+              size: "icon",
+              className:
+                "text-muted-foreground focus-visible:ring-offset-0 active:not-aria-[haspopup]:translate-y-0",
+            })}
           >
             {dark ? (
               <Moon className="size-4" aria-hidden="true" />
@@ -193,7 +179,10 @@ function HomeContent({ inspectorEnabled, onToggleInspector }: HomeContentProps) 
             aria-pressed={inspectorEnabled}
             aria-label={inspectorEnabled ? "Hide spacing inspector" : "Show spacing inspector"}
             onClick={onToggleInspector}
-            className={inspectorToggleClassName}
+            className={cn(
+              "cursor-pointer active:scale-95 active:not-aria-[haspopup]:translate-y-0",
+              inspectorEnabled ? "bg-muted text-foreground dark:bg-muted" : "text-muted-foreground",
+            )}
           >
             <Ruler className="size-4" aria-hidden="true" />
           </Button>

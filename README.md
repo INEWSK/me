@@ -15,6 +15,6 @@ bun run build      # Output static assets to build/client
 
 ## Deployment
 
-Cloudflare Pages deploys `build/client` from `main` through its native GitHub integration (`my-portfolio` / [inewsk.me](https://inewsk.me)), using `public/_redirects` for SPA fallback.
+Cloudflare Pages builds and deploys `build/client` from `main` to [inewsk.me](https://inewsk.me) through its GitHub integration.
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `typecheck` and `build` on pushes and pull requests to `main`.
