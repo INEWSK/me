@@ -4,7 +4,7 @@
 
 This repository is a React Router 8 static single-page application (`ssr: false`) styled with Tailwind CSS v4 and shadcn `base-luma` (`@base-ui/react`), using `~/*` as the `app/*` path alias.
 
-`app/root.tsx` owns the document shell and global `ScrollArea`. `app/routes/` owns route modules. `app/components/ui/` owns shadcn and KeyframeUI primitives.
+`app/root.tsx` owns the document shell and global `ScrollArea`. `app/routes/` owns route modules. `app/config/` owns site configuration. `app/state/` owns Jotai UI state atoms. `app/lib/webgl/` owns WebGL2 shader and rendering modules. `app/components/` owns app-level components, and `app/components/ui/` owns shadcn and KeyframeUI primitives.
 
 Verify changes with `bun run typecheck` and `bun run build`.
 

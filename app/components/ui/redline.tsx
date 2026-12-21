@@ -1198,10 +1198,10 @@ export function Redline({
     <div
       {...props}
       ref={rootRef}
-      tabIndex={0}
-      role="group"
-      aria-label={ariaLabel}
-      aria-describedby={hintId}
+      tabIndex={active ? 0 : undefined}
+      role={active ? "group" : undefined}
+      aria-label={active ? ariaLabel : undefined}
+      aria-describedby={active ? hintId : undefined}
       className={cn(
         "relative isolate outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--redline-select)",
         className,

@@ -211,9 +211,9 @@ function useDomainSwitchContext(part: string) {
 
 /** The switch's state, and which world the caller is rendered in (`null` outside a scope). */
 export function useDomainSwitch() {
-  const { checked, setChecked } = useDomainSwitchContext("useDomainSwitch");
+  const { checked, setChecked, domain } = useDomainSwitchContext("useDomainSwitch");
   const world = React.useContext(WorldContext);
-  return { checked, setChecked, world };
+  return { checked, setChecked, world, progress: domain.progress };
 }
 
 export interface DomainSwitchProps {

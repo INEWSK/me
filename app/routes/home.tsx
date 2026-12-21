@@ -1,65 +1,57 @@
-import * as React from "react";
-import { Moon, Plus, Ruler, Sun } from "lucide-react";
+import { useAtom, useAtomValue } from "jotai";
+import { useId } from "react";
+import { Plus } from "lucide-react";
 
+import { Ambient, AmbientToggle } from "~/components/ambient";
+import { RedlineToggle } from "~/components/redline-toggle";
+import { ThemeToggle } from "~/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
-import { Button, buttonVariants } from "~/components/ui/button";
-import {
-  DomainSwitch,
-  DomainSwitchScope,
-  DomainSwitchToggle,
-  useDomainSwitch,
-} from "~/components/ui/domain-switch";
+import { DomainSwitch, DomainSwitchScope, useDomainSwitch } from "~/components/ui/domain-switch";
 import { Redline } from "~/components/ui/redline";
 import { Separator } from "~/components/ui/separator";
+import { INTERACTIVE_SELECTOR, SITE } from "~/config/site";
 import { cn } from "~/lib/utils";
+import { ambientModeAtom, darkAtom, redlineAtom } from "~/state/ui";
 import type { Route } from "./+types/home";
 
-const SOCIAL_LINKS = [
-  { label: "GitHub", href: "https://github.com/INEWSK" },
-  { label: "X", href: "https://x.com/airlues" },
-  { label: "Instagram", href: "https://www.instagram.com/airlues" },
-  { label: "Telegram", href: "https://t.me/inewsk" },
-] as const;
+const CORNER_CLASS =
+  "pointer-events-none absolute flex items-center gap-2 font-sans text-xs leading-none uppercase tracking-widest text-muted-foreground/50 select-none";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Yuji (INEWSK)" },
-  { name: "description", content: "静かな雨の夜に、小さな未来を編む。" },
+  { title: SITE.name },
+  { name: "description", content: SITE.slogan },
 ];
 
-function CornerMarks({ dark, inspectorEnabled }: { dark: boolean; inspectorEnabled: boolean }) {
-  const cornerClass =
-    "pointer-events-none absolute flex items-center gap-2 font-sans text-xs leading-none uppercase tracking-widest text-muted-foreground/50 select-none";
+function CornerMarks({ dark }: { dark: boolean }) {
+  const redline = useAtomValue(redlineAtom);
+  const mode = useAtomValue(ambientModeAtom);
 
   return (
     <div aria-hidden="true">
-      <div className={cn(cornerClass, "top-6 left-6 sm:top-8 sm:left-8")}>
+      <div className={cn(CORNER_CLASS, "top-6 left-6 sm:top-8 sm:left-8")}>
         <Plus className="size-3 shrink-0" strokeWidth={1.25} />
         <span>{dark ? "Dark" : "Light"}</span>
       </div>
-      <div className={cn(cornerClass, "top-6 right-6 sm:top-8 sm:right-8")}>
-        <span>{inspectorEnabled ? "Redline On" : "Redline Off"}</span>
+      <div className={cn(CORNER_CLASS, "top-6 right-6 sm:top-8 sm:right-8")}>
+        <span>{redline ? "Redline On" : "Redline Off"}</span>
         <Plus className="size-3 shrink-0" strokeWidth={1.25} />
       </div>
-      <div className={cn(cornerClass, "bottom-6 left-6 sm:bottom-8 sm:left-8")}>
+      <div className={cn(CORNER_CLASS, "bottom-6 left-6 sm:bottom-8 sm:left-8")}>
         <Plus className="size-3 shrink-0" strokeWidth={1.25} />
+        <span>{mode}</span>
       </div>
-      <div className={cn(cornerClass, "right-6 bottom-6 sm:right-8 sm:bottom-8")}>
+      <div className={cn(CORNER_CLASS, "right-6 bottom-6 sm:right-8 sm:bottom-8")}>
         <Plus className="size-3 shrink-0" strokeWidth={1.25} />
       </div>
     </div>
   );
 }
 
-function HomeContent({
-  inspectorEnabled,
-  onToggleInspector,
-}: {
-  inspectorEnabled: boolean;
-  onToggleInspector: () => void;
-}) {
+function HomeWorld() {
   const { world } = useDomainSwitch();
+  // each world keeps fixed polarity; darkAtom only drives the outer transition
   const dark = world === "inside";
-  const linksHeadingId = React.useId();
+  const linksHeadingId = useId();
 
   return (
     <div
@@ -68,31 +60,36 @@ function HomeContent({
         "relative flex min-h-dvh flex-col items-center bg-background px-6 pt-28 pb-16 text-center font-serif text-sm leading-relaxed text-foreground sm:pt-32",
       )}
     >
-      <CornerMarks dark={dark} inspectorEnabled={inspectorEnabled} />
+      <CornerMarks dark={dark} />
 
       <header data-redline="header" className="flex flex-col items-center">
         <Avatar data-redline="avatar" className="mb-4 size-16 ring-1 ring-border">
-          <AvatarImage src="/avatar.jpg" alt="Yuji" keepMounted className="data-[error]:hidden" />
-          <AvatarFallback>Y</AvatarFallback>
+          <AvatarImage
+            src={SITE.avatar.src}
+            alt={SITE.avatar.alt}
+            keepMounted
+            className="data-[error]:hidden"
+          />
+          <AvatarFallback>{SITE.avatar.fallback}</AvatarFallback>
         </Avatar>
         <h1
           data-redline="name"
           className="m-0 cursor-default text-xl leading-normal font-normal tracking-wider"
         >
-          Yuji (INEWSK)
+          {SITE.name}
         </h1>
         <p
           data-redline="years"
           className="mt-2 mb-0 cursor-default font-sans text-xs leading-normal font-normal tracking-widest text-muted-foreground tabular-nums"
         >
-          1998 - Now
+          {SITE.years}
         </p>
         <p
           data-redline="slogan"
           lang="ja"
           className="mt-5 mb-0 cursor-default text-sm leading-relaxed font-normal tracking-widest"
         >
-          静かな雨の夜に、小さな未来を編む。
+          {SITE.slogan}
         </p>
       </header>
 
@@ -114,7 +111,7 @@ function HomeContent({
             />
           </h2>
           <ul className="m-0 flex list-none flex-row flex-wrap items-center justify-center p-0 sm:flex-nowrap sm:divide-x sm:divide-border">
-            {SOCIAL_LINKS.map((link, index) => (
+            {SITE.socialLinks.map((link, index) => (
               <li
                 key={link.href}
                 data-redline={`link-${link.label.toLowerCase()}`}
@@ -143,7 +140,7 @@ function HomeContent({
           data-redline="links-closing"
           className="m-0 cursor-default text-xs leading-normal tracking-widest text-muted-foreground"
         >
-          Wherever the wind blows.
+          {SITE.closing}
         </p>
       </main>
 
@@ -152,40 +149,12 @@ function HomeContent({
           data-redline="status"
           className="m-0 cursor-default font-sans text-xs leading-normal tracking-widest text-muted-foreground"
         >
-          Page under construction.
+          {SITE.status}
         </p>
         <div data-redline="controls" className="mt-6 flex items-center gap-3">
-          <DomainSwitchToggle
-            data-redline="theme-toggle"
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-            className={buttonVariants({
-              variant: "outline",
-              size: "icon",
-              className:
-                "text-muted-foreground focus-visible:ring-offset-0 active:not-aria-[haspopup]:translate-y-0",
-            })}
-          >
-            {dark ? (
-              <Moon className="size-4" aria-hidden="true" />
-            ) : (
-              <Sun className="size-4" aria-hidden="true" />
-            )}
-          </DomainSwitchToggle>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            data-redline="inspector-toggle"
-            aria-pressed={inspectorEnabled}
-            aria-label={inspectorEnabled ? "Hide spacing inspector" : "Show spacing inspector"}
-            onClick={onToggleInspector}
-            className={cn(
-              "cursor-pointer active:scale-95 active:not-aria-[haspopup]:translate-y-0",
-              inspectorEnabled ? "bg-muted text-foreground dark:bg-muted" : "text-muted-foreground",
-            )}
-          >
-            <Ruler className="size-4" aria-hidden="true" />
-          </Button>
+          <ThemeToggle />
+          <RedlineToggle />
+          <AmbientToggle />
         </div>
       </footer>
     </div>
@@ -193,24 +162,28 @@ function HomeContent({
 }
 
 export default function Home() {
-  const [inspectorEnabled, setInspectorEnabled] = React.useState(true);
+  const [dark, setDark] = useAtom(darkAtom);
+  const redline = useAtomValue(redlineAtom);
 
   return (
-    <DomainSwitch>
+    <DomainSwitch checked={dark} onCheckedChange={setDark}>
       <Redline
-        active={inspectorEnabled}
+        active={redline}
         hoverDelay={0.22}
         selector="[data-redline]"
-        interactiveSelector="a[href], button"
+        interactiveSelector={INTERACTIVE_SELECTOR}
         aria-label="Page spacing inspector"
         className="min-h-dvh focus-visible:-outline-offset-2"
       >
-        <DomainSwitchScope className="min-h-dvh" seamClassName="text-foreground">
-          <HomeContent
-            inspectorEnabled={inspectorEnabled}
-            onToggleInspector={() => setInspectorEnabled((enabled) => !enabled)}
-          />
+        <DomainSwitchScope
+          data-domain-scope=""
+          className="min-h-dvh"
+          seamClassName="text-foreground"
+        >
+          <HomeWorld />
         </DomainSwitchScope>
+        {/* inside redline stacking context (below z-50), outside domain-switch dual dom */}
+        <Ambient />
       </Redline>
     </DomainSwitch>
   );
